@@ -13,6 +13,9 @@ import { DEFAULT_BUSINESS_SETTINGS } from "../src/lib/finance/rules";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
+const onVercel = !!process.env.VERCEL;
+if (onVercel && (!process.env.SEED_PASSWORD || process.env.SEED_PASSWORD.length < 12))
+  throw new Error("On hosted environments SEED_PASSWORD must be set (min. 12 characters); the default demo password is not allowed.");
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? "Atheer@2026";
 
 async function main() {
@@ -22,7 +25,8 @@ async function main() {
     await db.role.upsert({
       where: { key: r.key },
       create: { key: r.key, name: r.name, nameAr: r.nameAr, permissions: r.permissions, system: true },
-      update: { name: r.name, nameAr: r.nameAr, permissions: r.permissions, system: true },
+      // Existing roles keep administrator-edited permissions unless SEED_RESET_ROLES=true.
+      update: process.env.SEED_RESET_ROLES === "true" ? { name: r.name, nameAr: r.nameAr, permissions: r.permissions, system: true } : { system: true },
     });
   }
   const role = async (key: string) => (await db.role.findUniqueOrThrow({ where: { key } })).id;
@@ -102,7 +106,7 @@ async function main() {
     update: {},
   });
 
-  console.log(`Seed complete. Staff logins: ${staff.map((s) => s.email).join(", ")}; customer: customer@example.com; password: ${DEMO_PASSWORD}`);
+  console.log(`Seed complete. Staff logins: ${staff.map((s) => s.email).join(", ")}; customer: customer@example.com; password: ${process.env.SEED_PASSWORD ? "[from SEED_PASSWORD]" : DEMO_PASSWORD}`);
 }
 
 main()
