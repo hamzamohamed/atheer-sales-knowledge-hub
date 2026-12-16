@@ -10,6 +10,7 @@ RTL-ready (`lang="ar"`, `dir="rtl"`, `direction: rtl; text-align: right`).
 | Item | Value |
 |---|---|
 | App | ATHEER Sales Knowledge Hub (static Arabic sales playbook) |
+| GitHub repo | https://github.com/hamzamohamed/atheer-sales-knowledge-hub (public, default branch `main`) |
 | Source of the site | `public/index.html` (single self-contained page, inline CSS/JS) |
 | Vercel team | `atheer11` (`team_nLFAhQAHlOq24EXpwzeiAJcZ`) |
 | Vercel project | `atheer-sales-knowledge-hub` (`prj_kJVwiFRizwz3zy1zgU54jRfyWLmV`) |

@@ -6,6 +6,7 @@ category and ask free-text questions; search runs entirely in the browser and ne
 sends queries to a server.
 
 - **Production:** https://atheer-sales-knowledge-hub.vercel.app
+- **Repository:** https://github.com/hamzamohamed/atheer-sales-knowledge-hub
 - **Hosting:** Vercel (team `atheer11`, project `atheer-sales-knowledge-hub`)
 
 ## Architecture

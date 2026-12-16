@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 ## [Unreleased]
 
 ### Added
+- GitHub repository `hamzamohamed/atheer-sales-knowledge-hub` as the source of truth.
 - Version-controlled repository bootstrapped from the live production deployment
   `dpl_FCW4obcoaHVHfNxPNo4gMefz1oZJ`; `public/index.html` is byte-identical to the
   deployed file (SHA1 `e96018d4f4f3c7a3bb16695c680a63ecdb343de0`).

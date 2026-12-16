@@ -35,9 +35,9 @@ a Vercel login or a share link. Do not change this without owner approval.
 The Vercel project was originally deployed by direct upload and is **not yet linked
 to a Git repository**, and the Vercel account has no GitHub namespace connected.
 
-1. Create the GitHub repository (suggested: `atheer-sales-knowledge-hub`, private) and
-   give Claude access via https://claude.ai/connect-github (install the Claude GitHub App on it).
-2. Push this codebase to `main`.
+1. ~~Create the GitHub repository~~ — done: `hamzamohamed/atheer-sales-knowledge-hub` (public).
+   Note: the repo is public, so never commit secrets; the site content is public anyway.
+2. ~~Push this codebase to `main`~~ — done.
 3. In Vercel → Account Settings → Login Connections / Git, connect GitHub and grant the
    Vercel GitHub App access to the repository.
 4. In Vercel → Project `atheer-sales-knowledge-hub` → Settings → Git → Connect the repository,
