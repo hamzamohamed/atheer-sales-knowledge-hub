@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+# Builds (validation + tests) on every push to main and publishes public/ to the
+# gh-pages branch, which GitHub Pages serves at
+# https://hamzamohamed.github.io/atheer-sales-knowledge-hub/
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build (validate + test)
+        run: npm run build
+
+      - name: Publish public/ to gh-pages
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          out="$(mktemp -d)"
+          cp -a public/. "$out/"
+          touch "$out/.nojekyll"
+          cd "$out"
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin gh-pages; then
+            git reset -q --soft origin/gh-pages
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "gh-pages already up to date."
+            exit 0
+          fi
+          git commit -q -m "deploy: publish ${SOURCE_SHA}"
+          git push origin gh-pages

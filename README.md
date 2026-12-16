@@ -5,7 +5,8 @@ playbook for the ATHEER sales team. Employees can browse 32 policy sections by
 category and ask free-text questions; search runs entirely in the browser and never
 sends queries to a server.
 
-- **Production:** https://atheer-sales-knowledge-hub.vercel.app
+- **Production (Vercel):** https://atheer-sales-knowledge-hub.vercel.app
+- **GitHub Pages:** https://hamzamohamed.github.io/atheer-sales-knowledge-hub/
 - **Repository:** https://github.com/hamzamohamed/atheer-sales-knowledge-hub
 - **Hosting:** Vercel (team `atheer11`, project `atheer-sales-knowledge-hub`)
 
@@ -17,7 +18,8 @@ scripts/site.mjs       Loads the page script in a Node VM with a tiny DOM stub
 scripts/validate.mjs   Build gate: RTL/HTML structure, DATA integrity, secret scan
 tests/site.test.mjs    node:test suite for normalization, ranking and rendering
 vercel.json            Build command, output dir (public/), security headers
-.github/workflows/ci.yml  Runs `npm run build` on every push / PR
+.github/workflows/ci.yml     Runs `npm run build` on every push / PR
+.github/workflows/pages.yml  Builds and publishes public/ to the gh-pages branch (GitHub Pages)
 ```
 
 **Runtime design**

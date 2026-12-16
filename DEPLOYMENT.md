@@ -1,5 +1,18 @@
 # Deployment, CI/CD and Rollback
 
+## GitHub Pages hosting
+
+- URL: https://hamzamohamed.github.io/atheer-sales-knowledge-hub/
+- Workflow: `.github/workflows/pages.yml` runs on every push to `main` (and manually
+  via *Run workflow*). It runs `npm run build` (validation + tests) and only if that
+  passes publishes `public/` (plus `.nojekyll`) as a new commit on the `gh-pages` branch.
+- GitHub Pages source: **Deploy from a branch → `gh-pages` / `(root)`**
+  (repo Settings → Pages).
+- Do not edit `gh-pages` by hand; it is generated. Its history is kept, so a bad
+  release can be rolled back with `git revert` on `gh-pages` or by re-running the
+  workflow for an older `main` commit.
+- Note: GitHub Pages ignores `vercel.json`, so the custom security headers apply on Vercel only.
+
 ## Environments
 
 | Environment | Trigger | URL |

@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 ## [Unreleased]
 
 ### Added
+- GitHub Pages hosting: `pages.yml` workflow builds, tests and publishes `public/` to `gh-pages`.
 - GitHub repository `hamzamohamed/atheer-sales-knowledge-hub` as the source of truth.
 - Version-controlled repository bootstrapped from the live production deployment
   `dpl_FCW4obcoaHVHfNxPNo4gMefz1oZJ`; `public/index.html` is byte-identical to the
