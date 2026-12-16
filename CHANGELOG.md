@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 ## [Unreleased]
 
 ### Changed
-- Vercel project `atheer-sales-knowledge-hub` now builds the ERP (`erp/`) with a Neon PostgreSQL database. The owner approved this because the automation connection cannot create new projects. The static sales hub remains on GitHub Pages.
+- Vercel project `atheer-sales-knowledge-hub` now builds the ERP (`erp/`) with a Neon PostgreSQL database. The owner approved this because the automation connection cannot create new projects. The static sales hub remains on GitHub Pages. First ERP production deployment: `dpl_9PmErtkaGhDGpBhibK6zpWMLKYeJ`.
 
 ### Added
 - **Furniture ERP (`erp/`)**: Next.js 16 + Prisma 7 + PostgreSQL application, delivering the vertical slice from customer registration through preliminary pricing, measurement (paid, dispatched, completed), final quotation, customer financial account and project management.

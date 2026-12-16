@@ -104,9 +104,14 @@ Deployments are created from GitHub (`gitSource`: `hamzamohamed/atheer-sales-kno
    - Log in, then run `BASE_URL=<preview-url> SEED_PASSWORD=… node e2e/vertical-slice.mjs` against the **preview** environment only.
 5. **Protection.** Keep Vercel Authentication (deployment protection) on while demo data and accounts exist.
 
-Verified so far:
-- Preview `dpl_2T9r8NWCqVBz8eafVbc1aFgN2nkk` (commit `414b287`) is READY.
-- Migration `20261216155347_init` was applied, and `/login` returns 200.
-- No seed has run yet, because `SEED_PASSWORD` is not set.
+Verified:
+- Preview `dpl_Fd2sS5mHSFdZiRNG38QjRbnu2XTC` (commit `d5e6bd9`) is READY.
+  - The seed created 9 staff accounts and 1 demo customer; the password was not logged.
+  - The owner confirmed admin login on the preview.
+- **Production `dpl_9PmErtkaGhDGpBhibK6zpWMLKYeJ`** (commit `d5e6bd9`) is READY and serves https://atheer-sales-knowledge-hub.vercel.app.
+  - `/login` returns 200, and protected routes redirect to `/login`.
+  - The login form reaches the production database.
+- Production `.vercel.app` URLs are **not** behind Vercel Authentication (`all_except_custom_domains`). The login page is public, so the demo account passwords must be changed before real data is entered.
+- Previous static production deployment, for rollback: `dpl_FCW4obcoaHVHfNxPNo4gMefz1oZJ`.
 
 Rollback: use Vercel Instant Rollback for the application. Migrations are forward-only; take a Neon branch or snapshot before running new migrations.
