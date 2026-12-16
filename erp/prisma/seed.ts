@@ -96,7 +96,7 @@ async function main() {
   const owner = await db.employee.findFirstOrThrow({ where: { user: { email: "sales@atheer.local" } } });
   const customers = [
     { code: "CUS-DEMO-001", name: "عبدالله السبيعي", phone: "0551234567", email: "abdullah@example.com", city: "الرياض", address: "حي النرجس، الرياض", source: "Instagram", status: "LEAD" as const },
-    { code: "CUS-DEMO-002", name: "Sara Al-Mutairi", phone: "0559876543", email: "sara@example.com", city: "Riyadh", address: "Al-Malqa, Riyadh", source: "Referral", status: "PROSPECT" as const },
+    { code: "CUS-DEMO-002", name: "نورة صالح السبيعي", phone: "0559876543", email: "sara@example.com", city: "Riyadh", address: "Al-Malqa, Riyadh", source: "Referral", status: "PROSPECT" as const },
   ];
   for (const c of customers) {
     await db.customer.upsert({ where: { code: c.code }, create: { ...c, ownerId: owner.id }, update: {} });

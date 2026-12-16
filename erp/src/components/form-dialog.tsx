@@ -7,7 +7,7 @@ import type { ActionResult } from "@/lib/server-utils";
 
 /** Button that opens a dialog containing a server-action form; closes on success. */
 export function FormDialog({
-  label, title, description, action, submitLabel, children, wide, variant = "default", size = "sm", redirectTo,
+  label, title, description, action, submitLabel, children, wide, variant = "default", size = "sm", redirectTo, submitVariant,
 }: {
   label: React.ReactNode;
   title: React.ReactNode;
@@ -19,6 +19,7 @@ export function FormDialog({
   variant?: React.ComponentProps<typeof Button>["variant"];
   size?: React.ComponentProps<typeof Button>["size"];
   redirectTo?: string;
+  submitVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const [open, setOpen] = React.useState(false);
   return (
@@ -35,6 +36,7 @@ export function FormDialog({
         submitLabel={submitLabel}
         onSuccess={() => setOpen(false)}
         redirectTo={redirectTo}
+        variant={submitVariant}
         className="space-y-3"
       >
         {children}

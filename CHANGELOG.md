@@ -22,6 +22,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 - Vercel project `atheer-sales-knowledge-hub` now builds the ERP (`erp/`) with a Neon PostgreSQL database. The owner approved this because the automation connection cannot create new projects. The static sales hub remains on GitHub Pages. First ERP production deployment: `dpl_9PmErtkaGhDGpBhibK6zpWMLKYeJ`.
 
 ### Added
+- ERP: permanent deletion of leads/prospects (`customers.delete`, granted to admins and sales managers).
+  It needs a confirmation dialog with a required checkbox.
+  The server refuses customers with quotations, visits, invoices, payments, projects or a portal login.
+  A snapshot of the deleted customer is written to the audit log.
+- ERP data fix (migration `20261218000000_rename_demo_customer`): customer CUS-DEMO-002 is renamed to «نورة صالح السبيعي».
+  The rename is audited and applied only while the record still has its original name.
 - **Furniture ERP (`erp/`)**: Next.js 16 + Prisma 7 + PostgreSQL application, delivering the vertical slice from customer registration through preliminary pricing, measurement (paid, dispatched, completed), final quotation, customer financial account and project management.
   - Pricing engine:
     - Deterministic calculation from material library prices, parametric product templates (safe expression parser) and settings.

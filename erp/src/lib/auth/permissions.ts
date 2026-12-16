@@ -13,6 +13,7 @@ export const PERMISSIONS = {
   "customers.readAll": { group: "crm", en: "View all customers", ar: "عرض جميع العملاء" },
   "customers.write": { group: "crm", en: "Create & edit customers", ar: "إضافة وتعديل العملاء" },
   "customers.portalAccess": { group: "crm", en: "Manage customer portal logins", ar: "إدارة حسابات دخول العملاء" },
+  "customers.delete": { group: "crm", en: "Permanently delete leads & prospects", ar: "حذف العملاء المحتملين نهائيًا" },
 
   "measurements.read": { group: "measurements", en: "View measurement visits", ar: "عرض زيارات القياس" },
   "measurements.write": { group: "measurements", en: "Book & edit measurement visits", ar: "حجز وتعديل زيارات القياس" },
@@ -101,7 +102,7 @@ export const DEFAULT_ROLES: { key: string; name: string; nameAr: string; permiss
   },
   {
     key: "sales_manager", name: "Sales Manager", nameAr: "مدير المبيعات",
-    permissions: ["dashboard.view", "customers.read", "customers.readAll", "customers.write", "customers.portalAccess",
+    permissions: ["dashboard.view", "customers.read", "customers.readAll", "customers.write", "customers.portalAccess", "customers.delete",
       "measurements.read", "measurements.write", "measurements.dispatch", "pricing.calculate", "pricing.viewCost",
       "materials.read", "quotes.read", "quotes.write", "quotes.approve", "quotes.approveDiscount", "finance.read", "projects.read", "hr.read"],
   },

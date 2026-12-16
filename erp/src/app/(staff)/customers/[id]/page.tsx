@@ -8,7 +8,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { ActionButton } from "@/components/action-form";
 import { AccountSummary, InvoicesTable, StatementCard } from "@/components/statement";
 import { customerAccount } from "@/server/account";
-import { bookMeasurementAction, createPortalLoginAction, resetPortalPasswordAction, updateCustomerAction } from "@/server/sales-actions";
+import { bookMeasurementAction, createPortalLoginAction, deleteCustomerAction, resetPortalPasswordAction, updateCustomerAction } from "@/server/sales-actions";
 import { createInvoiceAction, recordPaymentAction, recordRefundAction, voidInvoiceAction } from "@/server/ops-actions";
 import { CUSTOMER_STATUS, MEASUREMENT_STATUS, METHOD, PROJECT_STATUS, QUOTE_STATUS, lbl, tone } from "@/lib/labels";
 import { date, dateTime, money, toRiyadhInput } from "@/lib/format";
@@ -32,9 +32,13 @@ export default async function CustomerPage({ params, searchParams }: { params: P
       quotations: { orderBy: { createdAt: "desc" } },
       measurements: { orderBy: { scheduledAt: "desc" }, include: { invoice: true, surveyor: { include: { user: true } } } },
       projects: { orderBy: { createdAt: "desc" } },
+      _count: { select: { invoices: true, payments: true } },
     },
   });
   if (!c) notFound();
+  // Permanent deletion is only offered for leads/prospects with no business history (enforced again on the server).
+  const deletable = can(u, "customers.delete") && (c.status === "LEAD" || c.status === "PROSPECT") && !c.login
+    && c.quotations.length + c.measurements.length + c.projects.length + c._count.invoices + c._count.payments === 0;
   const showFinance = can(u, "finance.read");
   const [acc, employees, bs] = await Promise.all([
     showFinance ? customerAccount(c.id) : Promise.resolve(null),
@@ -67,6 +71,24 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                 </Field>
                 <Field label={t("Fee (SAR, VAT incl.)", "الرسوم (ر.س شاملة الضريبة)")}><Input type="number" step="0.01" min="0" name="fee" defaultValue={bs.measurementFee} /></Field>
                 <Field label={t("Notes", "ملاحظات")}><Textarea name="notes" rows={2} /></Field>
+              </FormDialog>
+            )}
+            {deletable && (
+              <FormDialog
+                variant="destructive"
+                submitVariant="destructive"
+                redirectTo="/customers"
+                label={t("Delete", "حذف")}
+                title={t("Delete customer permanently?", "حذف العميل نهائيًا؟")}
+                description={t(`"${c.name}" (${c.code}) will be permanently removed from the system. This cannot be undone.`, `سيُحذف «${c.name}» (${c.code}) من النظام نهائيًا، ولا يمكن التراجع عن ذلك.`)}
+                action={deleteCustomerAction}
+                submitLabel={t("Delete permanently", "حذف نهائي")}
+              >
+                <input type="hidden" name="id" value={c.id} />
+                <label className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm">
+                  <input type="checkbox" name="confirm" value="yes" required className="mt-1" />
+                  <span>{t("I confirm I want to delete this customer permanently.", "أؤكد أنني أريد حذف هذا العميل نهائيًا.")}</span>
+                </label>
               </FormDialog>
             )}
           </div>

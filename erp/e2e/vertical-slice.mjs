@@ -235,6 +235,40 @@ try {
     if (!page.url().includes("/forbidden")) throw new Error("sales reached settings");
   });
 
+  await step("lead deletion: confirmation required, history-free lead removed, sales cannot delete", async () => {
+    // A customer with history (the vertical-slice customer) offers no delete button.
+    await login("admin@atheer.local");
+    await page.goto(customerUrl);
+    if (await page.getByRole("button", { name: "حذف", exact: true }).count()) throw new Error("delete offered for customer with history");
+    // Register a fresh lead, then delete it.
+    const leadName = `عميل محتمل للحذف ${run}`;
+    await page.goto(`${BASE}/customers`);
+    await page.getByRole("button", { name: "+ عميل جديد" }).click();
+    await dialog().locator('input[name="name"]').fill(leadName);
+    await dialog().locator('input[name="phone"]').fill("+966511" + run);
+    await dialog().getByRole("button", { name: "حفظ", exact: true }).click();
+    await page.waitForURL(/\/customers\/[^/?]+$/, { timeout: 15000 });
+    const leadUrl = page.url();
+    await page.getByRole("button", { name: "حذف", exact: true }).click();
+    await dialog().getByText("حذف العميل نهائيًا؟").waitFor();
+    // Without ticking the confirmation the browser blocks submission and nothing is deleted.
+    await dialog().getByRole("button", { name: "حذف نهائي", exact: true }).click();
+    await page.waitForTimeout(500);
+    if (!(await dialog().isVisible())) throw new Error("dialog closed without confirmation");
+    await dialog().locator('input[name="confirm"]').check();
+    await dialog().getByRole("button", { name: "حذف نهائي", exact: true }).click();
+    await page.waitForURL((u) => u.pathname === "/customers", { timeout: 15000 });
+    if (await page.getByText(leadName).count()) throw new Error("deleted lead still listed");
+    const gone = await page.goto(leadUrl);
+    if (gone.status() !== 404) throw new Error(`deleted lead page: expected 404, got ${gone.status()}`);
+    await page.goto(`${BASE}/audit`);
+    await page.getByText("customer.delete").first().waitFor({ timeout: 10000 });
+    // Sales role has no delete permission.
+    await login("sales@atheer.local");
+    await page.goto(customerUrl);
+    if (await page.getByRole("button", { name: "حذف", exact: true }).count()) throw new Error("sales sees delete");
+  });
+
   await step("UI: English/LTR + dark mode render", async () => {
     await login("admin@atheer.local");
     await ctx.addCookies([{ name: "lang", value: "en", url: BASE }, { name: "theme", value: "dark", url: BASE }]);

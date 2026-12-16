@@ -57,6 +57,39 @@ export async function updateCustomerAction(fd: FormData): Promise<ActionResult> 
   } catch (e) { return toActionError(e); }
 }
 
+/**
+ * Permanently deletes a lead / prospect. Only allowed while the record has no business history
+ * (quotations, measurement visits, invoices, payments, projects) and no portal login, so no
+ * financial or contractual trail is ever lost. A snapshot is kept in the audit log.
+ */
+export async function deleteCustomerAction(fd: FormData): Promise<ActionResult<{ deleted: true }>> {
+  try {
+    const u = await requireStaff("customers.delete");
+    const { id, confirm } = z.object({ id: z.string().min(1), confirm: z.string().optional() }).parse(fdObj(fd));
+    if (confirm !== "yes") throw new BusinessRuleError("Please confirm the permanent deletion · يرجى تأكيد الحذف النهائي");
+    await db.$transaction(async (tx) => {
+      const c = await tx.customer.findFirst({
+        where: { id, ...customerScope(u) },
+        include: { login: { select: { id: true } }, _count: { select: { quotations: true, measurements: true, invoices: true, payments: true, projects: true } } },
+      });
+      if (!c) throw new BusinessRuleError("Customer not found · العميل غير موجود");
+      if (c.status !== "LEAD" && c.status !== "PROSPECT") {
+        throw new BusinessRuleError("Only leads and prospects can be deleted · لا يمكن حذف إلا العملاء المحتملين");
+      }
+      const history = Object.values(c._count).reduce((a, b) => a + b, 0);
+      if (history > 0) {
+        throw new BusinessRuleError("This customer has quotations, visits, invoices or projects and cannot be deleted; set the status to Inactive instead · لدى العميل عروض أو زيارات أو فواتير أو مشاريع ولا يمكن حذفه؛ غيّر حالته إلى غير نشط");
+      }
+      if (c.login) throw new BusinessRuleError("This customer has a portal login and cannot be deleted · لدى العميل حساب بوابة ولا يمكن حذفه");
+      await tx.customer.delete({ where: { id } });
+      await audit(tx, u.id, "customer.delete", "Customer", id, {
+        code: c.code, name: c.name, phone: c.phone, email: c.email, city: c.city, status: c.status, source: c.source,
+      });
+    });
+    return { ok: true, data: { deleted: true } };
+  } catch (e) { return toActionError(e); }
+}
+
 export async function createPortalLoginAction(fd: FormData): Promise<ActionResult> {
   try {
     const u = await requireStaff("customers.portalAccess");
