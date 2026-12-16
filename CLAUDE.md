@@ -60,6 +60,30 @@ push or deployment succeeded without verifying its actual status.
 - Do not change domains, DNS, deployment protection or production env vars without approval.
 - Ask before creating new GitHub repos, Vercel projects or other billable resources.
 
+## Furniture ERP (`erp/`)
+
+`erp/` is a separate Next.js 16 + Prisma 7 + PostgreSQL app. See `erp/README.md`.
+
+**Checks.** Run these from `erp/`; all must pass before a commit:
+- `npm run typecheck`
+- `npm run lint`
+- `npm test`
+- `npm run build`
+- `node e2e/vertical-slice.mjs`, against a running, seeded app
+
+**Rules for mutations and permissions**
+- All mutations live in `src/server/*-actions.ts` (`"use server"`).
+- Every async export of a `"use server"` file is a public endpoint. Export only authenticated actions from those files, and put helpers in `server-only` modules.
+- Check permissions with `requireStaff(...)`, then apply record scope (`customerScope` / `measurementScope`).
+- In Prisma, an empty relation filter inside `OR` evaluates to false. Short-circuit scopes instead of passing `{}`.
+- Never return internal costs or margins to users without `pricing.viewCost`.
+- Never return internal costs or margins to the customer portal.
+
+**Pricing and money**
+- Pricing must stay deterministic: no AI-generated prices.
+- Approved quotations are immutable snapshots.
+- Money is rounded with `round2`. The database stores money as `Decimal(14,2)`.
+
 ## Commands
 
 ```bash

@@ -1,0 +1,533 @@
+// Furniture & Interior ERP — database schema (PostgreSQL, Prisma 7).
+// Money is stored as Decimal(14,2); quantities as Decimal(14,4).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Identity & access ─────────────────────────────
+
+enum UserKind {
+  STAFF
+  CUSTOMER
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  kind         UserKind  @default(STAFF)
+  active       Boolean   @default(true)
+  locale       String    @default("ar")
+  roleId       String?
+  role         Role?     @relation(fields: [roleId], references: [id])
+  customerId   String?   @unique
+  customer     Customer? @relation("CustomerLogin", fields: [customerId], references: [id])
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  employee            Employee?
+  sessions            Session[]
+  permissionOverrides UserPermissionOverride[]
+  auditLogs           AuditLog[]
+  notifications       Notification[]
+}
+
+model Session {
+  id        String   @id // SHA-256 of the session token; the raw token only lives in the cookie
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  userAgent String?
+
+  @@index([userId])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  nameAr      String
+  description String?
+  permissions String[]
+  system      Boolean  @default(false)
+  users       User[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum OverrideEffect {
+  GRANT
+  DENY
+}
+
+model UserPermissionOverride {
+  id         String         @id @default(cuid())
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  permission String
+  effect     OverrideEffect
+  createdAt  DateTime       @default(now())
+
+  @@unique([userId, permission])
+}
+
+// ───────────────────────────── Organization & HR ─────────────────────────────
+
+model Department {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  name        String
+  nameAr      String
+  parentId    String?
+  parent      Department?  @relation("DeptTree", fields: [parentId], references: [id])
+  children    Department[] @relation("DeptTree")
+  // Permissions granted to every member of the department (in addition to their role).
+  permissions String[]
+  employees   Employee[]
+  createdAt   DateTime     @default(now())
+}
+
+model Employee {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  userId       String       @unique
+  user         User         @relation(fields: [userId], references: [id])
+  departmentId String?
+  department   Department?  @relation(fields: [departmentId], references: [id])
+  jobTitle     String
+  jobTitleAr   String?
+  managerId    String?
+  manager      Employee?    @relation("Reports", fields: [managerId], references: [id])
+  reports      Employee[]   @relation("Reports")
+  phone        String?
+  hireDate     DateTime?
+  // Sensitive: only visible with `hr.viewSalary`.
+  monthlySalary Decimal?    @db.Decimal(14, 2)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  attendance           Attendance[]
+  assignedCustomers    Customer[]               @relation("CustomerOwner")
+  assignedTasks        Task[]                   @relation("TaskAssignee")
+  managedProjects      Project[]                @relation("ProjectManager")
+  measurementVisits    MeasurementAppointment[] @relation("Surveyor")
+}
+
+model Attendance {
+  id         String    @id @default(cuid())
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime  @db.Date
+  checkIn    DateTime
+  checkOut   DateTime?
+  note       String?
+
+  @@unique([employeeId, date])
+}
+
+// ───────────────────────────── CRM ─────────────────────────────
+
+enum CustomerStatus {
+  LEAD
+  PROSPECT
+  ACTIVE
+  INACTIVE
+}
+
+model Customer {
+  id           String         @id @default(cuid())
+  code         String         @unique
+  name         String
+  phone        String
+  email        String?
+  city         String?
+  address      String?
+  source       String?
+  status       CustomerStatus @default(LEAD)
+  notes        String?
+  ownerId      String?
+  owner        Employee?      @relation("CustomerOwner", fields: [ownerId], references: [id])
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  login        User?          @relation("CustomerLogin")
+  quotations   Quotation[]
+  measurements MeasurementAppointment[]
+  invoices     Invoice[]
+  payments     Payment[]
+  projects     Project[]
+
+  @@index([status])
+}
+
+// ───────────────────────────── Materials & pricing ─────────────────────────────
+
+enum MaterialCategory {
+  BOARD
+  EDGE_BANDING
+  HARDWARE
+  ACCESSORY
+  FINISH
+}
+
+enum MaterialUnit {
+  SHEET
+  METER
+  PIECE
+  SQM
+}
+
+model Supplier {
+  id        String     @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  materials Material[]
+  createdAt DateTime   @default(now())
+}
+
+model Material {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  nameAr      String
+  category    MaterialCategory
+  unit        MaterialUnit
+  // Sheet goods: board size in mm and thickness in mm.
+  sheetLength Int?
+  sheetWidth  Int?
+  thickness   Decimal?         @db.Decimal(6, 2)
+  price       Decimal          @db.Decimal(14, 2)
+  supplierId  String?
+  supplier    Supplier?        @relation(fields: [supplierId], references: [id])
+  active      Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  priceHistory MaterialPrice[]
+}
+
+// Append-only purchase price history. Approved quotations keep their own snapshot.
+model MaterialPrice {
+  id            String   @id @default(cuid())
+  materialId    String
+  material      Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  price         Decimal  @db.Decimal(14, 2)
+  effectiveFrom DateTime @default(now())
+  recordedById  String?
+  note          String?
+
+  @@index([materialId, effectiveFrom])
+}
+
+model ProductTemplate {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  nameAr      String
+  category    String
+  // Parametric rules, validated by src/lib/pricing/template-schema.ts
+  rules       Json
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ───────────────────────────── Sales: quotations ─────────────────────────────
+
+enum QuotationStatus {
+  DRAFT
+  PRELIMINARY
+  SENT
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+model Quotation {
+  id                 String          @id @default(cuid())
+  number             String          @unique
+  customerId         String
+  customer           Customer        @relation(fields: [customerId], references: [id])
+  status             QuotationStatus @default(DRAFT)
+  isPreliminary      Boolean         @default(true)
+  title              String?
+  notes              String?
+  discountPct        Decimal         @default(0) @db.Decimal(5, 2)
+  discountApprovedBy String?
+  vatPct             Decimal         @db.Decimal(5, 2)
+  subtotal           Decimal         @default(0) @db.Decimal(14, 2)
+  discountAmount     Decimal         @default(0) @db.Decimal(14, 2)
+  vatAmount          Decimal         @default(0) @db.Decimal(14, 2)
+  total              Decimal         @default(0) @db.Decimal(14, 2)
+  // Internal only — never exposed to customers.
+  totalCost          Decimal         @default(0) @db.Decimal(14, 2)
+  validUntil         DateTime?
+  createdById        String?
+  approvedAt         DateTime?
+  approvedById       String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  items              QuotationItem[]
+  project            Project?
+}
+
+model QuotationItem {
+  id          String    @id @default(cuid())
+  quotationId String
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  templateId  String?
+  description String
+  width       Int
+  height      Int
+  depth       Int
+  quantity    Int
+  // Full deterministic calculation snapshot (inputs, prices used, cost lines).
+  breakdown   Json
+  unitPrice   Decimal   @db.Decimal(14, 2)
+  lineTotal   Decimal   @db.Decimal(14, 2)
+  unitCost    Decimal   @db.Decimal(14, 2)
+  sortOrder   Int       @default(0)
+}
+
+// ───────────────────────────── Measurements ─────────────────────────────
+
+enum MeasurementStatus {
+  REQUESTED
+  PAID
+  DISPATCHED
+  COMPLETED
+  CANCELLED
+}
+
+model MeasurementAppointment {
+  id           String            @id @default(cuid())
+  number       String            @unique
+  customerId   String
+  customer     Customer          @relation(fields: [customerId], references: [id])
+  scheduledAt  DateTime
+  address      String
+  fee          Decimal           @db.Decimal(14, 2)
+  status       MeasurementStatus @default(REQUESTED)
+  invoiceId    String?           @unique
+  invoice      Invoice?          @relation(fields: [invoiceId], references: [id])
+  surveyorId   String?
+  surveyor     Employee?         @relation("Surveyor", fields: [surveyorId], references: [id])
+  notes        String?
+  measurements Json?
+  // Set when the fee has been settled against a confirmed project's deposit.
+  settledInProjectId String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+// ───────────────────────────── Finance ─────────────────────────────
+
+enum InvoiceType {
+  MEASUREMENT
+  DEPOSIT
+  PROGRESS
+  FINAL
+  OTHER
+}
+
+enum InvoiceStatus {
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  VOID
+}
+
+model Invoice {
+  id          String        @id @default(cuid())
+  number      String        @unique
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  projectId   String?
+  project     Project?      @relation(fields: [projectId], references: [id])
+  type        InvoiceType
+  status      InvoiceStatus @default(ISSUED)
+  description String
+  subtotal    Decimal       @db.Decimal(14, 2)
+  // Credit applied from a previously paid measurement fee (settlement policy).
+  credit      Decimal       @default(0) @db.Decimal(14, 2)
+  vatPct      Decimal       @db.Decimal(5, 2)
+  vatAmount   Decimal       @db.Decimal(14, 2)
+  total       Decimal       @db.Decimal(14, 2)
+  issueDate   DateTime      @default(now())
+  dueDate     DateTime?
+  createdById String?
+  createdAt   DateTime      @default(now())
+  allocations PaymentAllocation[]
+  measurement MeasurementAppointment?
+}
+
+enum PaymentKind {
+  PAYMENT
+  REFUND
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+  MADA
+  OTHER
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  number       String        @unique
+  customerId   String
+  customer     Customer      @relation(fields: [customerId], references: [id])
+  kind         PaymentKind   @default(PAYMENT)
+  method       PaymentMethod
+  amount       Decimal       @db.Decimal(14, 2)
+  reference    String?
+  // Evidence of payment (transfer reference, receipt number, file URL).
+  evidence     String
+  receivedAt   DateTime      @default(now())
+  recordedById String?
+  note         String?
+  createdAt    DateTime      @default(now())
+  allocations  PaymentAllocation[]
+}
+
+model PaymentAllocation {
+  id        String  @id @default(cuid())
+  paymentId String
+  payment   Payment @relation(fields: [paymentId], references: [id])
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+  amount    Decimal @db.Decimal(14, 2)
+
+  @@unique([paymentId, invoiceId])
+}
+
+// ───────────────────────────── Projects ─────────────────────────────
+
+enum ProjectStatus {
+  DESIGN
+  AWAITING_DEPOSIT
+  READY_FOR_MANUFACTURING
+  MANUFACTURING
+  DELIVERY
+  INSTALLATION
+  COMPLETED
+  CANCELLED
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  name             String
+  customerId       String
+  customer         Customer      @relation(fields: [customerId], references: [id])
+  quotationId      String?       @unique
+  quotation        Quotation?    @relation(fields: [quotationId], references: [id])
+  status           ProjectStatus @default(DESIGN)
+  managerId        String?
+  manager          Employee?     @relation("ProjectManager", fields: [managerId], references: [id])
+  contractValue    Decimal       @db.Decimal(14, 2)
+  designApproved   Boolean       @default(false)
+  designApprovedAt DateTime?
+  designApprovedBy String?
+  startDate        DateTime?
+  dueDate          DateTime?
+  installationDate DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  tasks            Task[]
+  invoices         Invoice[]
+  events           ProjectEvent[]
+}
+
+model ProjectEvent {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  userId    String?
+  createdAt DateTime @default(now())
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  title       String
+  description String?
+  projectId   String?
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status      TaskStatus   @default(TODO)
+  priority    TaskPriority @default(MEDIUM)
+  assigneeId  String?
+  assignee    Employee?    @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  dueDate     DateTime?
+  sortOrder   Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+// ───────────────────────────── Platform ─────────────────────────────
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+  updatedBy String?
+}
+
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String?
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}

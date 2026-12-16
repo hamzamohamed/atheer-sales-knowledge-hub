@@ -10,6 +10,13 @@ sends queries to a server.
 - **Repository:** https://github.com/hamzamohamed/atheer-sales-knowledge-hub
 - **Hosting:** Vercel (team `atheer11`, project `atheer-sales-knowledge-hub`)
 
+## Furniture ERP (`erp/`)
+
+The repository also contains **ATHEER Furniture ERP**. It is a separate Next.js + PostgreSQL application covering CRM, the pricing calculator, measurements, quotations, customer finance, projects, HR, RBAC and a customer portal.
+
+- It lives in `erp/` and is fully independent of the static site. See [`erp/README.md`](erp/README.md).
+- It is not deployed yet, because it needs a hosted PostgreSQL database. See [`DEPLOYMENT.md`](DEPLOYMENT.md#furniture-erp-erp).
+
 ## Architecture
 
 ```

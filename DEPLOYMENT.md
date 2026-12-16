@@ -69,3 +69,26 @@ Until then, deployments are created by uploading files through the Vercel API/MC
 - **Releases:** tag stable production commits `vX.Y.Z` so any release can be rebuilt.
 - After rollback, Vercel disables auto-assignment of production; re-enable it by
   promoting the next good deployment.
+
+## Furniture ERP (`erp/`)
+
+The ERP is **not deployed yet**. It cannot run on GitHub Pages, because it needs a Node.js server and PostgreSQL.
+
+Recommended target: a **new** Vercel project with Root Directory `erp/`, together with a managed PostgreSQL database (for example Neon through the Vercel Marketplace, or Supabase). Both are new and potentially billable resources, so they require the owner's approval first.
+
+Setup steps once approved:
+
+1. Create the database. Set `DATABASE_URL` as an encrypted Vercel environment variable for Production and Preview. Never commit it.
+2. Configure the Vercel project:
+   - Framework: Next.js
+   - Root Directory: `erp`
+   - Build Command: `npm run build` (this runs `prisma generate && next build`)
+3. Apply migrations against the production database with `npx prisma migrate deploy`. This step is non-destructive.
+4. Optionally seed reference data with `npm run db:seed`. Before seeding:
+   - Set a strong `SEED_PASSWORD`.
+   - Afterwards, disable or replace the demo accounts.
+5. Verify the deployment:
+   - `/login` returns 200.
+   - Run `BASE_URL=<preview-url> node e2e/vertical-slice.mjs` against a **preview** database, never production data.
+
+Rollback: use Vercel Instant Rollback for the application. Database migrations are additive and forward-only; take a database snapshot before running `migrate deploy`.

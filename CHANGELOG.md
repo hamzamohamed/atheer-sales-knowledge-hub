@@ -6,6 +6,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 ## [Unreleased]
 
 ### Added
+- **Furniture ERP (`erp/`)**: Next.js 16 + Prisma 7 + PostgreSQL application, delivering the vertical slice from customer registration through preliminary pricing, measurement (paid, dispatched, completed), final quotation, customer financial account and project management.
+  - Pricing engine:
+    - Deterministic calculation from material library prices, parametric product templates (safe expression parser) and settings.
+    - Board sheets or area, edge banding, hardware, cutting, labour, installation, waste, overhead, markup or margin, discount and VAT.
+    - Saved quotations keep snapshot breakdowns.
+    - The calculator labels its output as an estimate, separate from verified cutting lists.
+  - Finance:
+    - Measurement fee (150 SAR) invoices.
+    - Payments require evidence and are allocated to invoices (the selected one first, then oldest first).
+    - Refunds are limited to unapplied credit.
+    - 70% deposit invoices credit the paid measurement fee.
+    - Customer statements carry a running balance.
+  - Projects:
+    - A manufacturing gate requires both design approval and the collected deposit.
+    - Kanban task board and timeline.
+  - RBAC:
+    - Roles, department grants and per-employee GRANT/DENY overrides.
+    - Sensitive permissions for internal costs and salaries.
+    - Record-level customer scope.
+    - Every check is enforced server-side.
+  - Customer portal with strict data isolation and no internal costs.
+  - Executive dashboard (charts), audit log, settings, employees and attendance, organisation chart, and an honest module-status page.
+  - Arabic (RTL) and English (LTR), dark mode and mobile layout.
+  - Tests: Vitest unit tests (28) and a Playwright end-to-end vertical-slice script (19 steps).
+  - `ERP CI` GitHub Actions workflow running against a PostgreSQL service.
 - GitHub Pages hosting: `pages.yml` workflow builds, tests and publishes `public/` to `gh-pages`.
 - GitHub repository `hamzamohamed/atheer-sales-knowledge-hub` as the source of truth.
 - Version-controlled repository bootstrapped from the live production deployment
