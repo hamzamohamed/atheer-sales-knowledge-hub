@@ -13,8 +13,8 @@ RTL-ready (`lang="ar"`, `dir="rtl"`, `direction: rtl; text-align: right`).
 | GitHub repo | https://github.com/hamzamohamed/atheer-sales-knowledge-hub (public, default branch `main`) |
 | Source of the site | `public/index.html` (single self-contained page, inline CSS/JS) |
 | Vercel team | `atheer11` (`team_nLFAhQAHlOq24EXpwzeiAJcZ`) |
-| Vercel project | `atheer-sales-knowledge-hub` (`prj_kJVwiFRizwz3zy1zgU54jRfyWLmV`) |
-| Production URL | https://atheer-sales-knowledge-hub.vercel.app |
+| Vercel project | `atheer-sales-knowledge-hub` (`prj_kJVwiFRizwz3zy1zgU54jRfyWLmV`). Since 2026-12-16 it hosts the **ERP** (Root Directory `erp`, Neon `atheer-erp-db`); see DEPLOYMENT.md |
+| Production URL | https://atheer-sales-knowledge-hub.vercel.app (static site until the first ERP production deploy) |
 | GitHub Pages URL | https://hamzamohamed.github.io/atheer-sales-knowledge-hub/ (built by `.github/workflows/pages.yml` → `gh-pages` branch) |
 | Production branch | `main` |
 | Build | `npm run build` → validation + tests; output dir `public/` (see `vercel.json`) |

@@ -17,7 +17,7 @@
 
 | Environment | Trigger | URL |
 |---|---|---|
-| Production | push/merge to `main` (once Git integration is connected) | https://atheer-sales-knowledge-hub.vercel.app |
+| Production (ERP) | API/MCP deployment from `main` (project not Git-linked) | https://atheer-sales-knowledge-hub.vercel.app |
 | Preview | push to any other branch / pull request | `atheer-sales-knowledge-<hash>-atheer11.vercel.app` |
 
 Vercel identifiers: team `atheer11` (`team_nLFAhQAHlOq24EXpwzeiAJcZ`),
@@ -72,27 +72,41 @@ Until then, deployments are created by uploading files through the Vercel API/MC
 
 ## Furniture ERP (`erp/`)
 
-The ERP cannot run on GitHub Pages: it needs a Node.js server and PostgreSQL. The owner approved creating a **new Vercel project** (`atheer-furniture-erp`) and a managed PostgreSQL database (Neon via the Vercel Marketplace).
+The ERP cannot run on GitHub Pages: it needs a Node.js server and PostgreSQL.
 
-The Vercel connection used by automation cannot create projects (HTTP 403), so the owner performs steps 1 to 3 in the Vercel dashboard.
+**Hosting decision (owner-approved, 2026-12-16).** The Vercel connection used by automation cannot create projects (HTTP 403). The owner therefore approved converting the existing Vercel project `atheer-sales-knowledge-hub` (`prj_kJVwiFRizwz3zy1zgU54jRfyWLmV`) to host the ERP. The static sales hub stays on GitHub Pages.
 
-1. **Create the project.**
-   - Go to https://vercel.com/new and import `hamzamohamed/atheer-sales-knowledge-hub`. This installs the Vercel GitHub App on the account if needed.
-   - Project name: `atheer-furniture-erp`.
-   - **Root Directory: `erp`**. Framework: Next.js.
-   - Build and install commands come from `erp/vercel.json`, which runs `scripts/vercel-build.mjs`.
-2. **Create the database.**
-   - Project → Storage → Create Database → Neon (free plan) → connect it to the project for Production and Preview.
-   - This injects `DATABASE_URL`, which is pooled and used at runtime, and `DATABASE_URL_UNPOOLED`, which is direct and used for migrations.
-3. **Set the seed password.**
+Project settings (changed through the Vercel API):
+
+| Setting | Before | After |
+|---|---|---|
+| Root Directory | repository root | `erp` |
+| Framework | none (static) | Next.js |
+| Install command | default | `npm ci` |
+| Build command | from root `vercel.json` | `node scripts/vercel-build.mjs` |
+| Node.js | 26.x | 22.x (matches CI) |
+
+To revert to the static site, restore the "Before" column and redeploy, or use Instant Rollback to the last static production deployment `dpl_FCW4obcoaHVHfNxPNo4gMefz1oZJ`.
+
+Deployments are created from GitHub (`gitSource`: `hamzamohamed/atheer-sales-knowledge-hub`, ref `main`) through the Vercel API/MCP. The project is not Git-linked, so pushes do not deploy automatically.
+
+1. **Database.**
+   - Neon (free plan, region `iad1`), store `atheer-erp-db`, connected for Production and Preview. Preview deployments get their own Neon branch.
+   - The integration injects `DATABASE_URL`, which is pooled and used at runtime, and `DATABASE_URL_UNPOOLED`, which is direct and used for migrations, plus `PG*`/`POSTGRES_*` aliases.
+2. **Seed password.**
    - Project → Settings → Environment Variables: add `SEED_PASSWORD`, type Sensitive, at least 12 characters.
    - This becomes the password of the seeded demo accounts. Without it the seed step is skipped and nobody can log in.
-4. **Build.** `scripts/vercel-build.mjs` runs `prisma generate`, then `prisma migrate deploy` (additive and forward-only), then the idempotent seed (only when `SEED_PASSWORD` is set), then `next build`.
+3. **Build.** `scripts/vercel-build.mjs` runs `prisma generate`, then `prisma migrate deploy` (additive and forward-only), then the idempotent seed (only when `SEED_PASSWORD` is set), then `next build`.
    - The seed never overwrites role permissions that an administrator edited, unless `SEED_RESET_ROLES=true`.
    - The seed refuses the default demo password on Vercel.
-5. **Verify.**
+4. **Verify.**
    - `/login` returns 200.
    - Log in, then run `BASE_URL=<preview-url> SEED_PASSWORD=… node e2e/vertical-slice.mjs` against the **preview** environment only.
-6. **Protection.** Keep Vercel Authentication (deployment protection) on while demo data and accounts exist.
+5. **Protection.** Keep Vercel Authentication (deployment protection) on while demo data and accounts exist.
+
+Verified so far:
+- Preview `dpl_2T9r8NWCqVBz8eafVbc1aFgN2nkk` (commit `414b287`) is READY.
+- Migration `20261216155347_init` was applied, and `/login` returns 200.
+- No seed has run yet, because `SEED_PASSWORD` is not set.
 
 Rollback: use Vercel Instant Rollback for the application. Migrations are forward-only; take a Neon branch or snapshot before running new migrations.
