@@ -1,3 +1,4 @@
+import { BrandLogo } from "@/components/brand";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { can, customerScope } from "@/lib/auth/guard";
@@ -24,9 +25,10 @@ export default async function PrintQuotation({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto max-w-4xl bg-white p-8 text-[13px] text-neutral-900 print:p-0">
       <div className="mb-4 flex justify-end print:hidden"><PrintButton label={t("Print / Save as PDF", "طباعة / حفظ PDF")} /></div>
-      <header className="flex items-start justify-between border-b-2 border-[#1b3a4b] pb-4">
+      <header className="flex items-start justify-between border-b-2 border-[#1f3d72] pb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#1b3a4b]">{t("ATHEER Furniture & Interiors", "أثير للأثاث والتصميم الداخلي")}</h1>
+          <BrandLogo className="mb-1 w-56" />
+          <h1 className="sr-only">{t("Dokan Moon", "دكان مون")}</h1>
           <p className="text-neutral-500">{t("Kitchens · Wardrobes · Custom furniture", "مطابخ · خزائن · أثاث حسب الطلب")}</p>
         </div>
         <div className="text-end">
@@ -46,7 +48,7 @@ export default async function PrintQuotation({ params }: { params: Promise<{ id:
         {q.title && <div><p className="text-xs text-neutral-500">{t("Subject", "الموضوع")}</p><p className="font-bold">{q.title}</p></div>}
       </section>
       <table className="w-full border-collapse">
-        <thead><tr className="bg-[#1b3a4b] text-white">{["#", t("Description", "الوصف"), t("Size (mm)", "المقاس (مم)"), t("Qty", "الكمية"), t("Unit price", "سعر الوحدة"), t("Total", "الإجمالي")].map((h) => <th key={h} className="p-2 text-start">{h}</th>)}</tr></thead>
+        <thead><tr className="bg-[#1f3d72] text-white">{["#", t("Description", "الوصف"), t("Size (mm)", "المقاس (مم)"), t("Qty", "الكمية"), t("Unit price", "سعر الوحدة"), t("Total", "الإجمالي")].map((h) => <th key={h} className="p-2 text-start">{h}</th>)}</tr></thead>
         <tbody>
           {q.items.map((it, i) => (
             <tr key={it.id} className="border-b">
@@ -61,7 +63,7 @@ export default async function PrintQuotation({ params }: { params: Promise<{ id:
         <div className="flex justify-between"><span>{t("Subtotal", "المجموع")}</span><span>{money(q.subtotal, locale)}</span></div>
         {num(q.discountAmount) > 0 && <div className="flex justify-between"><span>{t("Discount", "الخصم")} ({num(q.discountPct)}%)</span><span>− {money(q.discountAmount, locale)}</span></div>}
         <div className="flex justify-between"><span>{t("VAT", "ضريبة القيمة المضافة")} {num(q.vatPct)}%</span><span>{money(q.vatAmount, locale)}</span></div>
-        <div className="flex justify-between border-t-2 border-[#1b3a4b] pt-1 text-base font-extrabold"><span>{t("Total", "الإجمالي")}</span><span>{money(q.total, locale)}</span></div>
+        <div className="flex justify-between border-t-2 border-[#1f3d72] pt-1 text-base font-extrabold"><span>{t("Total", "الإجمالي")}</span><span>{money(q.total, locale)}</span></div>
       </div>
       <section className="mt-8 space-y-1 text-xs text-neutral-600">
         {q.isPreliminary && <p className="font-bold text-amber-700">{t("This is a preliminary estimate. The final price is confirmed after the site measurement visit.", "هذا تقدير مبدئي، ويُعتمد السعر النهائي بعد زيارة القياس.")}</p>}

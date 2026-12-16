@@ -58,7 +58,7 @@ export default async function Dashboard() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label={t("Customers", "العملاء")} value={customers} hint={`${leads} ${t("leads / prospects", "محتمل / مهتم")}`} />
         <Stat label={t("Open pipeline (quotes)", "عروض مفتوحة")} value={money(pipeline, locale)} />
-        <Stat label={t("Approved contract value", "قيمة العروض المعتمدة")} value={money(won, locale)} hint={showCost ? `${t("Gross margin", "هامش الربح")}: ${wonNet ? Math.round(((wonNet - wonCost) / wonNet) * 100) : 0}%` : undefined} tone="success" />
+        <Stat label={t("Approved contract value", "قيمة العروض المعتمدة")} value={money(won, locale)} featured hint={showCost ? `${t("Gross margin", "هامش الربح")}: ${wonNet ? Math.round(((wonNet - wonCost) / wonNet) * 100) : 0}%` : undefined} tone="success" />
         {showFinance ? (
           <Stat label={t("Receivables", "المستحقات")} value={money(receivables, locale)} hint={`${overdue} ${t("overdue invoices", "فواتير متأخرة")}`} tone={overdue ? "danger" : undefined} />
         ) : (
@@ -79,7 +79,7 @@ export default async function Dashboard() {
         </Card>
         <Card className={showFinance ? "lg:col-span-1" : "lg:col-span-2"}>
           <CardHeader><CardTitle>{t("Projects by stage", "المشاريع حسب المرحلة")}</CardTitle></CardHeader>
-          <CardContent><BarSeries data={projectsByStatus.map((p) => ({ name: lbl(PROJECT_STATUS, p.status, locale), count: p._count }))} dataKey="count" nameKey="name" color="#5b7fa6" /></CardContent>
+          <CardContent><BarSeries data={projectsByStatus.map((p) => ({ name: lbl(PROJECT_STATUS, p.status, locale), count: p._count }))} dataKey="count" nameKey="name" color="#5fd3b5" /></CardContent>
         </Card>
         <Card className="lg:col-span-2">
           <CardHeader>

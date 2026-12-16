@@ -4,11 +4,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:opacity-90",
+        default: "bg-primary text-primary-foreground shadow-sm hover:opacity-90",
         accent: "bg-accent text-accent-foreground hover:opacity-90",
         outline: "border bg-card hover:bg-muted",
         ghost: "hover:bg-muted",
@@ -30,7 +30,7 @@ export function Button({
 }
 
 const fieldBase =
-  "w-full rounded-md border border-input bg-card px-3 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
+  "w-full rounded-lg border border-input bg-card px-3 text-sm shadow-xs outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60";
 
 export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(fieldBase, "h-9", className)} {...props} />;
@@ -55,7 +55,7 @@ export function Field({ label, children, hint, className }: { label: React.React
 }
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...props} />;
+  return <div className={cn("rounded-lg border border-border/70 bg-card text-card-foreground shadow-soft", className)} {...props} />;
 }
 export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div className={cn("flex items-center justify-between gap-3 border-b px-5 py-3.5", className)} {...props} />;
@@ -97,7 +97,7 @@ export function PageHeader({ title, description, actions }: { title: React.React
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -105,12 +105,21 @@ export function PageHeader({ title, description, actions }: { title: React.React
   );
 }
 
-export function Stat({ label, value, hint, tone }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; tone?: Tone }) {
+export function Stat({ label, value, hint, tone, featured }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; tone?: Tone; featured?: boolean }) {
+  if (featured) {
+    return (
+      <div className="brand-gradient rounded-lg p-5 shadow-soft">
+        <p className="text-sm font-semibold text-white/80">{label}</p>
+        <p className="mt-2 text-3xl font-extrabold tabular">{value}</p>
+        {hint && <p className="mt-2 inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-xs text-white/90">{hint}</p>}
+      </div>
+    );
+  }
   return (
-    <Card className="p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-      <p className={cn("mt-1.5 text-2xl font-extrabold tabular", tone === "danger" && "text-destructive", tone === "success" && "text-success")}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+    <Card className="p-5">
+      <p className="text-sm font-semibold text-muted-foreground">{label}</p>
+      <p className={cn("mt-2 text-2xl font-extrabold tabular", tone === "danger" && "text-destructive", tone === "success" && "text-success")}>{value}</p>
+      {hint && <p className={cn("mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs", tone === "danger" ? "bg-destructive/10 text-destructive" : "bg-success/10 text-success")}>{hint}</p>}
     </Card>
   );
 }

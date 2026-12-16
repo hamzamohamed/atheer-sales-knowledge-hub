@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 ## [Unreleased]
 
 ### Changed
+- ERP rebranded to **دكان مون (Dokan Moon)**:
+  - Logo on the sidebar, login, customer portal, printed quotations and the browser icon.
+  - New light navy, teal and mint palette with rounded cards, pill navigation and a featured KPI card.
+  - Dark mode updated to match.
 - Vercel project `atheer-sales-knowledge-hub` now builds the ERP (`erp/`) with a Neon PostgreSQL database. The owner approved this because the automation connection cannot create new projects. The static sales hub remains on GitHub Pages. First ERP production deployment: `dpl_9PmErtkaGhDGpBhibK6zpWMLKYeJ`.
 
 ### Added

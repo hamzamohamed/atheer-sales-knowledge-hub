@@ -21,9 +21,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
   const sections = { main: t("Overview", "نظرة عامة"), sales: t("Sales & pricing", "المبيعات والتسعير"), ops: t("Operations", "العمليات"), people: t("People", "الموارد البشرية"), admin: t("Administration", "الإدارة") };
   return (
     <div className="flex min-h-screen">
-      <Sidebar items={items} sections={sections} brand="ATHEER ERP" />
+      <Sidebar items={items} sections={sections} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center justify-end gap-2 border-b bg-card/90 px-4 backdrop-blur no-print">
+        <header className="sticky top-0 z-20 flex h-14 items-center justify-end gap-2 border-b bg-card/80 px-4 backdrop-blur-md no-print">
           <Prefs locale={locale} />
           <details className="relative">
             <summary className="relative flex size-9 cursor-pointer list-none items-center justify-center rounded-md hover:bg-muted" aria-label={t("Notifications", "الإشعارات")}>

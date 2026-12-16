@@ -25,62 +25,73 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
-  --radius-lg: 0.75rem;
-  --radius-md: 0.5rem;
+  --radius-lg: 1.125rem;
+  --radius-md: 0.75rem;
+  --color-mint: var(--mint);
 }
 
 :root {
-  --background: #f5f6f8;
-  --foreground: #14202e;
+  /* Dokan Moon palette: navy + teal/mint on soft grey-blue (light, airy dashboard) */
+  --background: #eef2f7;
+  --foreground: #16294a;
   --card: #ffffff;
-  --card-foreground: #14202e;
-  --muted: #eef1f4;
-  --muted-foreground: #5f6f82;
-  --border: #e1e6ec;
-  --input: #d4dbe3;
-  --ring: #a07a45;
-  --primary: #1b3a4b;
+  --card-foreground: #16294a;
+  --muted: #f1f5f9;
+  --muted-foreground: #66768d;
+  --border: #e3e9f1;
+  --input: #d6dee9;
+  --ring: #2bb5cf;
+  --primary: #1f3d72;
   --primary-foreground: #ffffff;
-  --secondary: #eef1f4;
-  --secondary-foreground: #1b3a4b;
-  --accent: #b08a55;
+  --secondary: #e8f6f8;
+  --secondary-foreground: #1f3d72;
+  --accent: #1aa6c0;
   --accent-foreground: #ffffff;
-  --destructive: #c0392b;
-  --success: #1e8e5a;
-  --warning: #b7791f;
-  --sidebar: #12263a;
-  --sidebar-foreground: #d8e1ea;
-  --sidebar-accent: #1d3a52;
+  --destructive: #e05252;
+  --success: #17a389;
+  --warning: #d68a1c;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4a5b75;
+  --sidebar-accent: #eaf1f9;
+  --brand-from: #1f3d72;
+  --brand-to: #2c5aa0;
+  --mint: #5fd3b5;
 }
 
 .dark {
-  --background: #0d141c;
-  --foreground: #e6edf3;
-  --card: #141e29;
-  --card-foreground: #e6edf3;
-  --muted: #1b2733;
-  --muted-foreground: #93a4b6;
-  --border: #243342;
-  --input: #2c3d4f;
-  --ring: #c9a46d;
-  --primary: #c9a46d;
-  --primary-foreground: #10161d;
-  --secondary: #1b2733;
-  --secondary-foreground: #e6edf3;
-  --accent: #c9a46d;
-  --accent-foreground: #10161d;
-  --destructive: #e05a4c;
-  --success: #3fb67f;
-  --warning: #e0a641;
-  --sidebar: #0a1017;
-  --sidebar-foreground: #c6d2de;
-  --sidebar-accent: #17232f;
+  --background: #0c1424;
+  --foreground: #e5edf7;
+  --card: #121d31;
+  --card-foreground: #e5edf7;
+  --muted: #18253c;
+  --muted-foreground: #93a3ba;
+  --border: #22324c;
+  --input: #2b3d5a;
+  --ring: #3cc4dc;
+  --primary: #3d74c9;
+  --primary-foreground: #ffffff;
+  --secondary: #16303a;
+  --secondary-foreground: #e5edf7;
+  --accent: #3cc4dc;
+  --accent-foreground: #0c1424;
+  --destructive: #f06a6a;
+  --success: #34c3a3;
+  --warning: #e7a23b;
+  --sidebar: #0f192b;
+  --sidebar-foreground: #b6c3d6;
+  --sidebar-accent: #1a2740;
+  --brand-from: #1f3d72;
+  --brand-to: #3366b3;
+  --mint: #4cc9a8;
 }
 
 * { border-color: var(--border); }
 html { -webkit-text-size-adjust: 100%; }
 body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
 [dir="rtl"] body { text-align: right; }
+.brand-gradient { background: linear-gradient(135deg, var(--brand-from), var(--brand-to)); color: #fff; }
+.teal-gradient { background: linear-gradient(90deg, var(--accent), var(--mint)); }
+.shadow-soft { box-shadow: 0 1px 2px rgb(22 41 74 / 0.04), 0 8px 24px -12px rgb(22 41 74 / 0.12); }
 .tabular { font-variant-numeric: tabular-nums; }
 /* Numbers, codes and emails stay LTR inside RTL text */
 .ltr { direction: ltr; unicode-bidi: isolate; }
