@@ -58,7 +58,7 @@ export default async function EmployeePage({ params }: { params: Promise<{ id: s
             </FormDialog>
             <FormDialog variant="outline" label={t("Reset password", "إعادة تعيين كلمة المرور")} title={t("Reset password", "إعادة تعيين كلمة المرور")} description={t("All active sessions of this user will be signed out.", "سيتم تسجيل خروج جميع جلسات المستخدم.")} action={resetPasswordAction} submitLabel={t("Reset", "تعيين")}>
               <input type="hidden" name="userId" value={e.userId} />
-              <Field label={t("New password (min. 8)", "كلمة المرور الجديدة (8+)")}><Input name="password" dir="ltr" required minLength={8} /></Field>
+              <Field label={t("Temporary password", "كلمة مرور مؤقتة")} hint={t("10+ characters with letters and numbers. The user must change it at next sign-in.", "10 أحرف على الأقل بحروف وأرقام. سيُطلب من المستخدم تغييرها عند الدخول.")}><Input name="password" dir="ltr" required minLength={10} autoComplete="off" /></Field>
             </FormDialog>
           </div>
         )}

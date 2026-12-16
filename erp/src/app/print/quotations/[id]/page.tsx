@@ -1,7 +1,7 @@
 import { BrandLogo } from "@/components/brand";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
-import { can, customerScope } from "@/lib/auth/guard";
+import { can, customerScope, PASSWORD_PAGE } from "@/lib/auth/guard";
 import { getT } from "@/lib/i18n/server";
 import { db, num } from "@/lib/db";
 import { date, money } from "@/lib/format";
@@ -13,6 +13,7 @@ export const metadata = { title: "Quotation" };
 export default async function PrintQuotation({ params }: { params: Promise<{ id: string }> }) {
   const u = await getCurrentUser();
   if (!u) redirect("/login");
+  if (u.mustChangePassword) redirect(PASSWORD_PAGE);
   const { id } = await params;
   const where =
     u.kind === "CUSTOMER"

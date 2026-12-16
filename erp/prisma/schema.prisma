@@ -22,6 +22,9 @@ model User {
   email        String    @unique
   name         String
   passwordHash String
+  /// Set when an administrator (or the seed) chose the password; the user must replace it at next sign-in.
+  mustChangePassword Boolean  @default(false)
+  passwordChangedAt  DateTime?
   kind         UserKind  @default(STAFF)
   active       Boolean   @default(true)
   locale       String    @default("ar")

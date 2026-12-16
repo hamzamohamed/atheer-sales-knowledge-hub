@@ -102,7 +102,8 @@ Deployments are created from GitHub (`gitSource`: `hamzamohamed/atheer-sales-kno
 4. **Verify.**
    - `/login` returns 200.
    - Log in, then run `BASE_URL=<preview-url> SEED_PASSWORD=… node e2e/vertical-slice.mjs` against the **preview** environment only.
-5. **Protection.** Keep Vercel Authentication (deployment protection) on while demo data and accounts exist.
+5. **First sign-in.** Seeded accounts on Vercel (and every account created or reset by an administrator) must change their password at first sign-in (`/account/password`).
+6. **Protection.** Keep Vercel Authentication (deployment protection) on while demo data and accounts exist.
 
 Verified:
 - Preview `dpl_Fd2sS5mHSFdZiRNG38QjRbnu2XTC` (commit `d5e6bd9`) is READY.

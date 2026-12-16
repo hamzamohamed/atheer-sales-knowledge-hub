@@ -8,7 +8,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { ActionButton } from "@/components/action-form";
 import { AccountSummary, InvoicesTable, StatementCard } from "@/components/statement";
 import { customerAccount } from "@/server/account";
-import { bookMeasurementAction, createPortalLoginAction, updateCustomerAction } from "@/server/sales-actions";
+import { bookMeasurementAction, createPortalLoginAction, resetPortalPasswordAction, updateCustomerAction } from "@/server/sales-actions";
 import { createInvoiceAction, recordPaymentAction, recordRefundAction, voidInvoiceAction } from "@/server/ops-actions";
 import { CUSTOMER_STATUS, MEASUREMENT_STATUS, METHOD, PROJECT_STATUS, QUOTE_STATUS, lbl, tone } from "@/lib/labels";
 import { date, dateTime, money, toRiyadhInput } from "@/lib/format";
@@ -115,6 +115,12 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                 <>
                   <p>{t("Login", "حساب الدخول")}: <span className="ltr font-semibold">{c.login.email}</span></p>
                   <p className="text-muted-foreground">{t("Last login", "آخر دخول")}: {c.login.lastLoginAt ? dateTime(c.login.lastLoginAt, locale) : "—"}</p>
+                  {can(u, "customers.portalAccess") && (
+                    <FormDialog variant="outline" label={t("Reset portal password", "إعادة تعيين كلمة مرور البوابة")} title={t("Reset portal password", "إعادة تعيين كلمة مرور البوابة")} description={t("The customer is signed out and must choose a new password at next sign-in.", "سيتم تسجيل خروج العميل، وسيُطلب منه اختيار كلمة مرور جديدة عند الدخول.")} action={resetPortalPasswordAction} submitLabel={t("Reset", "تعيين")}>
+                      <input type="hidden" name="customerId" value={c.id} />
+                      <Field label={t("Temporary password", "كلمة مرور مؤقتة")} hint={t("10+ characters with letters and numbers.", "10 أحرف على الأقل بحروف وأرقام.")}><Input name="password" type="text" dir="ltr" required minLength={10} autoComplete="off" /></Field>
+                    </FormDialog>
+                  )}
                 </>
               ) : (
                 <>
@@ -123,7 +129,7 @@ export default async function CustomerPage({ params, searchParams }: { params: P
                     <FormDialog label={t("Create portal login", "إنشاء حساب البوابة")} title={t("Customer portal login", "حساب بوابة العميل")} description={t("The customer will only see their own quotations, invoices, statement and projects — never internal costs.", "سيرى العميل عروضه وفواتيره وكشف حسابه ومشاريعه فقط — دون أي تكاليف داخلية.")} action={createPortalLoginAction} submitLabel={t("Create", "إنشاء")}>
                       <input type="hidden" name="customerId" value={c.id} />
                       <Field label={t("Email", "البريد الإلكتروني")}><Input name="email" type="email" dir="ltr" required defaultValue={c.email ?? ""} /></Field>
-                      <Field label={t("Initial password (min. 8)", "كلمة المرور الأولية (8 أحرف على الأقل)")}><Input name="password" type="text" dir="ltr" required minLength={8} /></Field>
+                      <Field label={t("Temporary password", "كلمة مرور مؤقتة")} hint={t("10+ characters with letters and numbers. The customer must change it at first sign-in.", "10 أحرف على الأقل بحروف وأرقام. سيُطلب من العميل تغييرها عند أول دخول.")}><Input name="password" type="text" dir="ltr" required minLength={10} autoComplete="off" /></Field>
                     </FormDialog>
                   )}
                 </>

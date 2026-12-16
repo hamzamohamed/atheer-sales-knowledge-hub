@@ -16,6 +16,8 @@ const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.
 const onVercel = !!process.env.VERCEL;
 if (onVercel && (!process.env.SEED_PASSWORD || process.env.SEED_PASSWORD.length < 12))
   throw new Error("On hosted environments SEED_PASSWORD must be set (min. 12 characters); the default demo password is not allowed.");
+// Hosted demo accounts share one seed password, so each user must pick their own at first sign-in.
+const FORCE_CHANGE = !!process.env.VERCEL || process.env.SEED_FORCE_PASSWORD_CHANGE === "true";
 const DEMO_PASSWORD = process.env.SEED_PASSWORD ?? "Atheer@2026";
 
 async function main() {
@@ -57,7 +59,7 @@ async function main() {
     n++;
     const user = await db.user.upsert({
       where: { email: s.email },
-      create: { email: s.email, name: s.name, passwordHash: hash, roleId: await role(s.role) },
+      create: { email: s.email, name: s.name, passwordHash: hash, roleId: await role(s.role), mustChangePassword: FORCE_CHANGE },
       update: { roleId: await role(s.role) },
     });
     await db.employee.upsert({
@@ -102,7 +104,7 @@ async function main() {
   const portalCustomer = await db.customer.findUniqueOrThrow({ where: { code: "CUS-DEMO-001" } });
   await db.user.upsert({
     where: { email: "customer@example.com" },
-    create: { email: "customer@example.com", name: portalCustomer.name, kind: "CUSTOMER", customerId: portalCustomer.id, passwordHash: hash },
+    create: { email: "customer@example.com", name: portalCustomer.name, kind: "CUSTOMER", customerId: portalCustomer.id, passwordHash: hash, mustChangePassword: FORCE_CHANGE },
     update: {},
   });
 

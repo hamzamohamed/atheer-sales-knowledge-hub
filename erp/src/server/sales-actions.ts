@@ -1,4 +1,5 @@
 "use server";
+import { containsEmailName, passwordSchema } from "@/lib/auth/password-policy";
 import { z } from "zod";
 import { db, num } from "@/lib/db";
 import { can, customerScope, measurementScope, requireStaff } from "@/lib/auth/guard";
@@ -60,18 +61,35 @@ export async function createPortalLoginAction(fd: FormData): Promise<ActionResul
   try {
     const u = await requireStaff("customers.portalAccess");
     const { customerId, email, password } = z
-      .object({ customerId: z.string(), email: z.string().trim().toLowerCase().email(), password: z.string().min(8) })
+      .object({ customerId: z.string(), email: z.string().trim().toLowerCase().email(), password: passwordSchema })
       .parse(fdObj(fd));
+    if (containsEmailName(password, email)) throw new BusinessRuleError("Do not use the email name in the password · لا تستخدم اسم البريد في كلمة المرور");
     const c = await db.customer.findUnique({ where: { id: customerId }, include: { login: true } });
     if (!c) throw new BusinessRuleError("Customer not found");
     if (c.login) throw new BusinessRuleError("This customer already has a portal login");
     await db.$transaction(async (tx) => {
       const user = await tx.user.create({
-        data: { email, name: c.name, kind: "CUSTOMER", customerId, passwordHash: await hashPassword(password) },
+        data: { email, name: c.name, kind: "CUSTOMER", customerId, passwordHash: await hashPassword(password), mustChangePassword: true },
       });
       await audit(tx, u.id, "customer.portal_login_created", "Customer", customerId, { userId: user.id, email });
     });
     return { ok: true, message: "تم إنشاء حساب البوابة · Portal login created" };
+  } catch (e) { return toActionError(e); }
+}
+
+export async function resetPortalPasswordAction(fd: FormData): Promise<ActionResult> {
+  try {
+    const u = await requireStaff("customers.portalAccess");
+    const { customerId, password } = z.object({ customerId: z.string(), password: passwordSchema }).parse(fdObj(fd));
+    const login = await db.user.findFirst({ where: { customerId, kind: "CUSTOMER" } });
+    if (!login) throw new BusinessRuleError("This customer has no portal login");
+    if (containsEmailName(password, login.email)) throw new BusinessRuleError("Do not use the email name in the password · لا تستخدم اسم البريد في كلمة المرور");
+    await db.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: login.id }, data: { passwordHash: await hashPassword(password), mustChangePassword: true } });
+      await tx.session.deleteMany({ where: { userId: login.id } });
+      await audit(tx, u.id, "customer.portal_password_reset", "Customer", customerId, { userId: login.id });
+    });
+    return { ok: true, message: "تم تعيين كلمة مرور مؤقتة للعميل · Temporary password set" };
   } catch (e) { return toActionError(e); }
 }
 

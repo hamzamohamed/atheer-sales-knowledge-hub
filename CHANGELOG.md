@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follo
 
 ## [Unreleased]
 
+### Security
+- Passwords:
+  - Self-service password change for staff and customers at `/account/password`. It requires the current password, signs out the user's other sessions and is throttled after 5 wrong attempts.
+  - Passwords set by an administrator or the hosted seed (new employees, portal logins, resets) are temporary: the user must choose their own at the next sign-in. Pages, prints and staff actions are blocked until then.
+  - New password policy: at least 10 characters, letters and numbers, and not containing the email name.
+  - Only role administrators can reset a super-admin's password.
+  - New portal password reset on the customer page.
+- Migration `20261217000000_password_policy` marks all existing accounts for a forced change, because every account had a shared seed or admin-set password.
+
 ### Changed
 - ERP rebranded to **دكان مون (Dokan Moon)**:
   - Logo on the sidebar, login, customer portal, printed quotations and the browser icon.

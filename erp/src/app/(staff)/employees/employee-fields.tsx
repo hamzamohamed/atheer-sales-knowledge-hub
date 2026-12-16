@@ -11,7 +11,7 @@ export function EmployeeFields({ locale, e, roles, departments, managers, showSa
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("Full name", "الاسم الكامل")}><Input name="name" required defaultValue={e?.name} /></Field>
       {create && <Field label={t("Login email", "بريد الدخول")}><Input name="email" type="email" dir="ltr" required /></Field>}
-      {create && <Field label={t("Initial password (min. 8)", "كلمة المرور الأولية (8+)")}><Input name="password" dir="ltr" required minLength={8} /></Field>}
+      {create && <Field label={t("Temporary password", "كلمة مرور مؤقتة")} hint={t("10+ characters with letters and numbers. The employee must change it at first sign-in.", "10 أحرف على الأقل بحروف وأرقام. سيُطلب من الموظف تغييرها عند أول دخول.")}><Input name="password" dir="ltr" required minLength={10} autoComplete="off" /></Field>}
       <Field label={t("Job title (EN)", "المسمى (إنجليزي)")}><Input name="jobTitle" required defaultValue={e?.jobTitle} /></Field>
       <Field label={t("Job title (AR)", "المسمى الوظيفي")}><Input name="jobTitleAr" defaultValue={e?.jobTitleAr ?? ""} /></Field>
       <Field label={t("Role", "الدور")}><Select name="roleId" required defaultValue={e?.roleId ?? ""}><option value="" disabled>—</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</Select></Field>

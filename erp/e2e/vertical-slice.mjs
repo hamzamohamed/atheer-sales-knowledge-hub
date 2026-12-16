@@ -180,8 +180,26 @@ try {
     await page.getByText(portalEmail).waitFor();
   });
 
-  await step("portal: own data only, no internal costs, staff pages blocked", async () => {
+  await step("portal: first sign-in forces a personal password", async () => {
     await login(portalEmail, "Portal@2026x");
+    if (!page.url().includes("/account/password")) throw new Error(`expected forced password change, got ${page.url()}`);
+    await page.goto(`${BASE}/portal`);
+    if (!page.url().includes("/account/password")) throw new Error("portal reachable before changing the temporary password");
+    await page.fill('input[name="current"]', "Portal@2026x");
+    await page.fill('input[name="password"]', "onlylettershere");
+    await page.fill('input[name="confirm"]', "onlylettershere");
+    await page.click('button[type="submit"]');
+    await page.locator('form p[role="alert"]').waitFor();
+    if (!page.url().includes("/account/password")) throw new Error("weak password accepted");
+    await page.fill('input[name="password"]', "MoonPortal2026");
+    await page.fill('input[name="confirm"]', "MoonPortal2026");
+    await page.click('button[type="submit"]');
+    await page.waitForURL((u) => u.pathname.startsWith("/portal"), { timeout: 15000 });
+    await shot("06b-password-changed");
+  });
+
+  await step("portal: own data only, no internal costs, staff pages blocked", async () => {
+    await login(portalEmail, "MoonPortal2026");
     if (!page.url().includes("/portal")) throw new Error("customer not redirected to portal");
     await page.getByText("مشاريعي").waitFor();
     await shot("07-portal-home");
@@ -202,7 +220,7 @@ try {
     await page.goto(`${BASE}/quotations`);
     const other = page.locator("tr").filter({ hasNotText: customerName }).locator('a[href^="/quotations/"]').first();
     const href = (await other.count()) ? await other.getAttribute("href") : null;
-    await login(portalEmail, "Portal@2026x");
+    await login(portalEmail, "MoonPortal2026");
     if (href) {
       const res = await page.goto(`${BASE}/portal/quotations/${href.split("/").pop()}`);
       if (res.status() !== 404) throw new Error(`expected 404, got ${res.status()}`);

@@ -32,6 +32,12 @@ export async function createSession(userId: string) {
   });
 }
 
+/** Hash of the current request's session token (to keep this session while revoking the others). */
+export async function currentSessionId() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  return token ? hashToken(token) : null;
+}
+
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
@@ -48,6 +54,7 @@ export type CurrentUser = {
   customerId: string | null;
   employeeId: string | null;
   roleName: string | null;
+  mustChangePassword: boolean;
   permissions: Set<string>;
 };
 
@@ -86,6 +93,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     customerId: u.customerId,
     employeeId: u.employee?.id ?? null,
     roleName: u.role?.name ?? null,
+    mustChangePassword: u.mustChangePassword,
     permissions,
   };
 });

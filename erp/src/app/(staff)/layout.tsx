@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, LogOut } from "lucide-react";
+import { Bell, KeyRound, LogOut } from "lucide-react";
 import { requireStaffPage, can } from "@/lib/auth/guard";
 import { getT } from "@/lib/i18n/server";
 import { NAV } from "@/lib/nav";
@@ -53,6 +53,9 @@ export default async function StaffLayout({ children }: { children: React.ReactN
             <p className="text-sm font-semibold leading-tight">{user.name}</p>
             <p className="text-[11px] text-muted-foreground">{user.roleName}</p>
           </div>
+          <Link href="/account/password" className="flex size-9 items-center justify-center rounded-full hover:bg-muted" aria-label={t("Change password", "تغيير كلمة المرور")} title={t("Change password", "تغيير كلمة المرور")}>
+            <KeyRound className="size-4" />
+          </Link>
           <form action={logoutAction}>
             <button className="flex size-9 items-center justify-center rounded-md hover:bg-muted" aria-label={t("Sign out", "خروج")} title={t("Sign out", "خروج")}>
               <LogOut className="size-4 rtl:rotate-180" />

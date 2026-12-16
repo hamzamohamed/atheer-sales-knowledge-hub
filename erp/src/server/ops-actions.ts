@@ -1,4 +1,5 @@
 "use server";
+import { containsEmailName, passwordSchema } from "@/lib/auth/password-policy";
 import { z } from "zod";
 import { db, num } from "@/lib/db";
 import { can, customerScope, requireStaff, AuthzError } from "@/lib/auth/guard";
@@ -233,12 +234,13 @@ const employeeSchema = z.object({
 export async function createEmployeeAction(fd: FormData): Promise<ActionResult<{ id: string }>> {
   try {
     const u = await requireStaff("hr.manage");
-    const d = employeeSchema.extend({ password: z.string().min(8, "Password must be at least 8 characters") }).parse(fdObj(fd));
+    const d = employeeSchema.extend({ password: passwordSchema }).parse(fdObj(fd));
+    if (containsEmailName(d.password, d.email)) throw new BusinessRuleError("Do not use the email name in the password · لا تستخدم اسم البريد في كلمة المرور");
     if (d.monthlySalary !== undefined && !can(u, "hr.viewSalary")) throw new AuthzError("FORBIDDEN", "hr.viewSalary");
     const role = await db.role.findUniqueOrThrow({ where: { id: d.roleId } });
     if (role.permissions.includes("*") && !can(u, "admin.roles")) throw new AuthzError("FORBIDDEN", "Only role administrators can assign the super-admin role");
     const emp = await db.$transaction(async (tx) => {
-      const user = await tx.user.create({ data: { email: d.email, name: d.name, roleId: d.roleId, passwordHash: await hashPassword(d.password) } });
+      const user = await tx.user.create({ data: { email: d.email, name: d.name, roleId: d.roleId, passwordHash: await hashPassword(d.password), mustChangePassword: true } });
       const emp = await tx.employee.create({
         data: { code: await nextNumber(tx, "EMP"), userId: user.id, jobTitle: d.jobTitle, jobTitleAr: d.jobTitleAr, departmentId: d.departmentId, managerId: d.managerId, phone: d.phone, hireDate: d.hireDate ? new Date(d.hireDate) : undefined, monthlySalary: d.monthlySalary },
       });
@@ -281,13 +283,18 @@ export async function updateEmployeeAction(fd: FormData): Promise<ActionResult> 
 export async function resetPasswordAction(fd: FormData): Promise<ActionResult> {
   try {
     const u = await requireStaff("hr.manage");
-    const d = z.object({ userId: z.string(), password: z.string().min(8) }).parse(fdObj(fd));
+    const d = z.object({ userId: z.string(), password: passwordSchema }).parse(fdObj(fd));
+    const target = await db.user.findUniqueOrThrow({ where: { id: d.userId }, include: { role: true } });
+    if (target.kind !== "STAFF") throw new BusinessRuleError("Use the customer page to reset portal logins");
+    // Resetting a super-admin's password would hand over their access: only role administrators may do it.
+    if (target.role?.permissions.includes("*") && !can(u, "admin.roles")) throw new AuthzError("FORBIDDEN", "Only role administrators can reset an administrator's password");
+    if (containsEmailName(d.password, target.email)) throw new BusinessRuleError("Do not use the email name in the password · لا تستخدم اسم البريد في كلمة المرور");
     await db.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: d.userId }, data: { passwordHash: await hashPassword(d.password) } });
+      await tx.user.update({ where: { id: d.userId }, data: { passwordHash: await hashPassword(d.password), mustChangePassword: true } });
       await tx.session.deleteMany({ where: { userId: d.userId } });
       await audit(tx, u.id, "user.password_reset", "User", d.userId);
     });
-    return { ok: true, message: "تم تعيين كلمة المرور وإنهاء الجلسات · Password reset" };
+    return { ok: true, message: "تم تعيين كلمة مرور مؤقتة؛ سيُطلب من المستخدم تغييرها · Temporary password set" };
   } catch (e) { return toActionError(e); }
 }
 
@@ -334,7 +341,7 @@ export async function upsertDepartmentAction(fd: FormData): Promise<ActionResult
 export async function attendanceAction(fd: FormData): Promise<ActionResult> {
   try {
     const u = await getCurrentUser();
-    if (!u || u.kind !== "STAFF" || !u.employeeId) throw new AuthzError("FORBIDDEN");
+    if (!u || u.kind !== "STAFF" || !u.employeeId || u.mustChangePassword) throw new AuthzError("FORBIDDEN");
     const kind = z.enum(["IN", "OUT"]).parse(fd.get("kind"));
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh" }).format(new Date());
     const date = new Date(`${today}T00:00:00Z`);

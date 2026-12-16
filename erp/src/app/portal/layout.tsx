@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { KeyRound, LogOut } from "lucide-react";
 import { requireCustomerPage } from "@/lib/auth/guard";
 import { getT } from "@/lib/i18n/server";
 import { Prefs } from "@/components/prefs";
@@ -19,6 +19,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <div className="ms-auto flex items-center gap-2">
             <Prefs locale={locale} />
             <span className="hidden text-sm font-semibold sm:inline">{u.name}</span>
+            <Link href="/account/password" className="flex size-9 items-center justify-center rounded-full hover:bg-muted" aria-label={t("Change password", "تغيير كلمة المرور")} title={t("Change password", "تغيير كلمة المرور")}><KeyRound className="size-4" /></Link>
             <form action={logoutAction}><button className="flex size-9 items-center justify-center rounded-md hover:bg-muted" aria-label={t("Sign out", "خروج")}><LogOut className="size-4 rtl:rotate-180" /></button></form>
           </div>
         </div>
